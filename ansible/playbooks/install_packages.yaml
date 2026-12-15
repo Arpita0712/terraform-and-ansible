@@ -1,0 +1,35 @@
+---
+- name: Install packages on all workers
+  hosts: workers
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Display OS information
+      ansible.builtin.debug:
+        msg: "OS Family: {{ ansible_os_family }}, Distribution: {{ ansible_distribution }}"
+
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+
+    - name: Update dnf cache
+      ansible.builtin.dnf:
+        update_cache: yes
+      when: ansible_distribution in  ["Amazon", "RedHat"]
+
+    - name: Install common  packages
+      ansible.builtin.package:
+        name: 
+        - vim
+        - git
+        - curl
+        - zip
+        - wget
+        - tree
+        state: present
+    
+
+    
+    
+    

@@ -1,0 +1,22 @@
+
+---
+- name: Create users on all Linux workers
+  hosts: workers
+  become: true
+
+  vars:
+    users:
+      - devops1
+      - devops2
+      - developer1
+
+  tasks:
+    - name: Create Linux users
+      ansible.builtin.user:
+        name: "{{ item }}"
+        state: present
+        create_home: true
+      loop: "{{ users }}" 
+      msg: "Creating user {{ item }}"
+      when: item is defined
+    

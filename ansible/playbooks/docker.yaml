@@ -1,0 +1,70 @@
+
+---
+- name: Install Docker on Linux workers
+  hosts: workers
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Display operating system
+      ansible.builtin.debug:
+        msg: "Installing Docker on {{ ansible_distribution }}"
+
+    # Ubuntu
+    - name: Update APT cache
+      ansible.builtin.apt:
+        update_cache: true
+      when: ansible_distribution == "Ubuntu"
+
+    - name: Install Docker on Ubuntu
+      ansible.builtin.apt:
+        name: docker.io
+        state: present
+      when: ansible_distribution == "Ubuntu"
+
+    # RHEL 9
+    - name: Install DNF repository management tools
+      ansible.builtin.dnf:
+        name: dnf-plugins-core
+        state: present
+      when: ansible_distribution == "RedHat"
+
+    - name: Configure official Docker repository on RHEL
+      ansible.builtin.command:
+        cmd: dnf config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo
+        creates: /etc/yum.repos.d/docker-ce.repo
+      when: ansible_distribution == "RedHat"
+
+    - name: Install Docker Engine on RHEL
+      ansible.builtin.dnf:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+        state: present
+      when: ansible_distribution == "RedHat"
+
+    # Amazon Linux 2023
+    - name: Install Docker on Amazon Linux
+      ansible.builtin.dnf:
+        name: docker
+        state: present
+      when: ansible_distribution == "Amazon"
+
+    # All workers
+    - name: Start and enable Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Check Docker version
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+
+    - name: Display Docker version
+      ansible.builtin.debug:
+        var: docker_version.stdout

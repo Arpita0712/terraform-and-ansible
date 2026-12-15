@@ -1,0 +1,6 @@
+---
+- name: Ping all workers
+  hosts: workers
+  tasks:
+    - name: Ping the hosts
+      ansible.builtin.ping:
